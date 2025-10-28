@@ -1,0 +1,15 @@
+import ecdsa
+import hashlib
+import binascii
+
+def generate_wallet():
+    sk = ecdsa.SigningKey.generate(curve=ecdsa.SECP256k1)
+    vk = sk.verifying_key
+    public_key = '04' + binascii.hexlify(vk.to_string()).decode()
+    private_key = binascii.hexlify(sk.to_string()).decode()
+    address = hashlib.sha256(public_key.encode()).hexdigest()[:40]
+    return {
+        'address': address,
+        'private_key': private_key,
+        'public_key': public_key
+    }

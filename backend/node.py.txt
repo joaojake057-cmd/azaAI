@@ -1,0 +1,35 @@
+from flask import Flask, request, jsonify
+from blockchain import AIChain
+import threading
+
+app = Flask(__name__)
+blockchain = AIChain()
+
+@app.route('/new_transaction', methods=['POST'])
+def new_transaction():
+    tx_data = request.get_json()
+    blockchain.add_transaction(
+        tx_data['sender'],
+        tx_data['recipient'],
+        tx_data['amount'],
+        tx_data['signature']
+    )
+    return "OK", 201
+
+@app.route('/mine', methods=['GET'])
+def mine():
+    block = blockchain.mine_pending_transactions()
+    if block:
+        return jsonify({"message": "Block mined", "index": block.index}), 200
+    return "Failed", 400
+
+@app.route('/chain', methods=['GET'])
+def get_chain():
+    return jsonify({
+        "chain": [b.__dict__ for b in blockchain.chain],
+        "length": len(blockchain.chain)
+    })
+
+@app.route('/balance/<address>', methods=['GET'])
+def get_balance(address):
+    return jsonify({"balance": blockchain.get_balance(address)})

@@ -1,0 +1,27 @@
+from node import app, blockchain
+from wallet import generate_wallet
+import threading
+import time
+import requests
+
+if __name__ == "__main__":
+    print("\nAIChain — Blockchain com Validação por IA\n")
+    wallet = generate_wallet()
+    print("SUA CARTEIRA OFICIAL:")
+    print(f"Endereço: {wallet['address']}")
+    print(f"Chave Privada: {wallet['private_key'][:20]}... (GUARDE COM SEGURANÇA!)\n")
+
+    blockchain.add_validator(wallet['address'], 1000)
+
+    threading.Thread(target=lambda: app.run(host='0.0.0.0', port=5000)).start()
+    print("Nó rodando em http://localhost:5000")
+
+    time.sleep(3)
+    tx = {
+        "sender": wallet['address'],
+        "recipient": "alice_123",
+        "amount": 25,
+        "signature": "simulada"
+    }
+    requests.post("http://localhost:5000/new_transaction", json=tx)
+    requests.get("http://localhost:5000/mine")
